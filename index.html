@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setmana a casa</title>
+<meta name="description" content="La fitxa setmanal de tasques del Martí i la Paola.">
+<style>
+:root{color-scheme:light;--ink:#211d2b;--muted:#625c70;--paper:#fff;--line:#e4e4e4;--pink:#ff62cf;--green:#9cff35;--blue:#61c7ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:1;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar,main{max-width:1640px;margin:auto;padding-inline:clamp(16px,3vw,48px)}
+.bar{min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.04;letter-spacing:-.055em;margin:0}
+button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+.switch{display:flex;flex-shrink:0;gap:6px;padding:5px;border:1px solid #c5c5c5;border-radius:999px;background:#fff}
+.person{display:grid;place-items:center;inline-size:46px;block-size:46px;padding:0;border:0;border-radius:50%;background:#f1f1f1;color:#666;font-size:1.3rem;font-weight:750;line-height:1}
+.person[data-person=M][aria-pressed=true]{background:#ff38a6;color:#241320}
+.person[data-person=P][aria-pressed=true]{background:#27f43a;color:#142017}
+.person[data-person=B][aria-pressed=true]{background:var(--blue);color:#082639}
+[data-done=B]{--marker:var(--blue)}
+[data-person=M],[data-done=M]{--marker:var(--pink)}
+[data-person=P],[data-done=P]{--marker:var(--green)}
+:focus-visible{outline:2px solid #6745b3;outline-offset:2px}
+main{padding-bottom:32px}
+.week{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted)}
+.week div{display:flex;gap:6px}
+@media(max-width:375px){.bar{padding-inline:12px;gap:8px}.switch{gap:3px;padding:3px}}
+.week button{border:1px solid var(--line);border-radius:10px;background:white;padding:8px 11px;min-height:44px}
+.week button:disabled{opacity:.5;cursor:default}
+.board{overflow-x:auto;border-radius:12px}
+.planner{width:100%;min-width:1000px;table-layout:fixed;border-collapse:separate;border-spacing:6px 9px;margin:0}
+.planner col:first-child{width:86px}
+.planner thead th{padding:9px 4px;background:#fff;border:1px solid var(--line);border-radius:9px;font-size:.95rem}
+.planner thead th:first-child{background:transparent;border-color:transparent}
+.planner tbody th{vertical-align:top;text-align:left;padding:9px 4px;font-size:1.04rem;letter-spacing:-.025em}
+.planner td{vertical-align:top;padding:4px;background:#fff;border:1px solid #d8d8d8;border-radius:10px}
+.task{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:5px;min-height:32px;padding:4px 5px;font-size:.88rem;line-height:1.15}
+.icon{display:inline-block;margin-inline-end:.28em;color:#626262;filter:grayscale(1);font:500 1.1em/1 system-ui,sans-serif;vertical-align:-.03em}
+.task+.task{margin-top:3px}
+.task:hover{background:#f6f6f6}
+.task[data-done] span:last-child{background:linear-gradient(transparent 62%,var(--marker) 62%,var(--marker) 98%,transparent 98%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.bonus-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.bonus-list .task{margin:0;min-height:40px;padding-inline:10px}
+@media(pointer:coarse){.task{min-height:38px}}
+@media(max-width:620px){.week{flex-wrap:wrap;padding-block:8px}}
+.greeting-light{font-weight:300}
+#greeting{font-weight:750}
+.actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.save{display:grid;place-items:center;inline-size:46px;block-size:46px;padding:0;border:1px solid #c5c5c5;border-radius:50%;background:#fff}
+.save:hover{background:#f6f6f6}
+.ui-icon{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.planner th .ui-icon{margin-bottom:5px;color:#666}
+.task .ui-icon{display:inline-block;width:15px;height:15px;margin-inline-end:4px;vertical-align:-3px;color:#666}
+#export-status{display:block;color:var(--muted);margin:8px 0}
+#export-status:empty{display:none}
+@media(max-width:375px){.actions{gap:5px}.person{inline-size:42px;block-size:42px}.bar h1{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<header><div class="bar"><h1><span class="greeting-light">Hola,</span> <strong id="greeting">Martí</strong></h1><div class="actions"><div class="switch" role="group" aria-label="Qui marca les tasques?"><button class="person" data-person="M" aria-label="Martí" title="Martí">M</button><button class="person" data-person="P" aria-label="Paola" title="Paola">P</button><button class="person" data-person="B" aria-label="Tots dos" title="Tots dos">♥</button></div><button class="save" id="download" type="button" aria-label="Desa la setmana" title="Desa la setmana"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h11l4.5 4.5v11.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1Z M7 3.5V9h9V3.5 M7 20.5v-7h10v7"/></svg></button></div></div></header>
+<main>
+<div class="week"><strong id="dates" aria-live="polite"></strong><div><button id="prev" aria-label="Setmana anterior">‹</button><button id="today">Avui</button><button id="next" aria-label="Setmana següent">›</button></div></div>
+<output id="export-status" aria-live="polite"></output>
+<div class="board" tabindex="0" role="region" aria-label="Tasques de la setmana">
+<table class="planner" aria-label="Tasques per dia i bloc">
+<colgroup><col><col span="7"></colgroup>
+<thead><tr id="day-headings"><th></th></tr></thead>
+<tbody id="task-blocks"></tbody>
+</table>
+</div>
+</main>
+<script>
+const days = ['Dilluns', 'Dimarts', 'Dimecres', 'Dijous', 'Divendres', 'Dissabte', 'Diumenge'];
+const groups = [
+  ['Dinars i sopars', ['Preparar dinar', 'Recollir dinar', 'Preparar sopar', 'Recollir sopar']],
+  ['Roc', ['Matí', 'Migdia', 'Tarda', 'Nit']],
+  ['To-do', ['Espolsar sofà', 'Ventilar llit del Roc', 'Activar Roomba', 'Buidar Roomba', 'Rentadora', 'Estendre roba', 'Plegar roba', 'Fer el llit', 'Posar ordre', 'Neteja cuina', 'Omplir rentaplats', 'Buidar rentaplats', 'Olles i paelles', 'Fer la compra']]
+];
+const groupLabels = {'Dinars i sopars': 'Àpats', Roc: 'Roc', 'To-do': 'To do'};
+const groupIcons = {'Dinars i sopars': '♨', Roc: '🐾', 'To-do': '☑', Bonus: '✳'};
+const groupIconPaths = {
+  'Dinars i sopars': 'M7 3v7 M4 3v5a3 3 0 0 0 6 0V3 M7 11v10 M19 3c-3 2-4 5-4 9h4 M19 3v18',
+  Roc: 'M8 14c1-2 2-3 4-3s3 1 4 3l2 3a2.5 2.5 0 0 1-3 3l-3-1-3 1a2.5 2.5 0 0 1-3-3Z M6 8a1.5 2 0 1 1-3 0 1.5 2 0 1 1 3 0Z M11 5a1.5 2 0 1 1-3 0 1.5 2 0 1 1 3 0Z M16 5a1.5 2 0 1 1-3 0 1.5 2 0 1 1 3 0Z M21 8a1.5 2 0 1 1-3 0 1.5 2 0 1 1 3 0Z',
+  'To-do': 'M19 11v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h10 M8 12l3 3 9-10',
+  Bonus: 'M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z'
+};
+const timeIconPaths = {
+  '☀': 'M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5 19 19 M19 5l-1.5 1.5 M6.5 17.5 5 19 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
+  '☾': 'M20 15.2A8 8 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z'
+};
+const taskIcons = {Matí: '☀', Migdia: '☀', Tarda: '☾', Nit: '☾'};
+const taskLabels = {
+  'Ventilar llit del Roc': 'Llit roc',
+  'Activar Roomba': 'Roomba',
+  'Omplir rentaplats': 'Omp. rentaplats',
+  'Buidar rentaplats': 'Bui. rentaplats'
+};
+const bonus = ['Netejar els vidres', 'Vàter', 'Dutxa'];
+const names = {M: 'Martí', P: 'Paola', B: 'tots dos'};
+const greetings = {M: 'Martí', P: 'Paola', B: 'Love'};
+const symbols = {M: 'M', P: 'P', B: '♥'};
+function read(key, fallback) {
+  try { return JSON.parse(localStorage.getItem('casa:' + key)) ?? fallback; }
+  catch { return fallback; }
+}
+function write(key, value) {
+  try { localStorage.setItem('casa:' + key, JSON.stringify(value)); }
+  catch { /* The current page still works when storage is disabled. */ }
+}
+function monday() {
+  const date = new Date();
+  date.setHours(12, 0, 0, 0);
+  date.setDate(date.getDate() - (date.getDay() + 6) % 7);
+  return date;
+}
+function dateKey(date) {
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].join('-');
+}
+let week = monday();
+const savedPerson = read('persona', 'M');
+let active = Object.hasOwn(names, savedPerson) ? savedPerson : 'M';
+const switches = document.querySelectorAll('.person');
+function select(person) {
+  active = person;
+  document.querySelector('#greeting').textContent = greetings[person];
+  switches.forEach(button => button.setAttribute('aria-pressed', button.dataset.person === active));
+  write('persona', active);
+}
+switches.forEach(button => button.addEventListener('click', () => select(button.dataset.person)));
+select(active);
+
+const headings = document.querySelector('#day-headings');
+days.forEach(day => { element('th', day, headings).scope = 'col'; });
+
+function element(tag, label, parent) {
+  const node = document.createElement(tag);
+  node.textContent = label;
+  parent.append(node);
+  return node;
+}
+function addIconLabel(parent, icon, label) {
+  if (icon) {
+    const namespace = 'http://www.w3.org/2000/svg';
+    const symbol = document.createElementNS(namespace, 'svg');
+    symbol.setAttribute('class', 'ui-icon');
+    symbol.setAttribute('viewBox', '0 0 24 24');
+    symbol.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(namespace, 'path');
+    path.setAttribute('d', icon);
+    symbol.append(path);
+    parent.append(symbol);
+  }
+  element('span', label, parent);
+}
+function render() {
+  const key = dateKey(week);
+  const completed = read(key, {});
+  const sunday = new Date(week);
+  sunday.setDate(week.getDate() + 6);
+  const format = new Intl.DateTimeFormat('ca', {day:'numeric', month:'short', year:'numeric'});
+  document.querySelector('#dates').textContent = format.formatRange(week, sunday);
+  const board = document.querySelector('#task-blocks');
+  board.replaceChildren();
+  groups.forEach(([group, tasks]) => {
+    const row = element('tr', '', board);
+    const heading = element('th', '', row);
+    heading.scope = 'row';
+    addIconLabel(heading, groupIconPaths[group], groupLabels[group]);
+    days.forEach((day, index) => {
+      const cell = element('td', '', row);
+      tasks.forEach(task => addTask(cell, [index, group, task].join('/'), task, day));
+    });
+  });
+  const bonusRow = element('tr', '', board);
+  const bonusHeading = element('th', '', bonusRow);
+  bonusHeading.scope = 'row';
+  addIconLabel(bonusHeading, groupIconPaths.Bonus, 'Bonus');
+  const bonusCell = element('td', '', bonusRow);
+  bonusCell.colSpan = days.length;
+  const extra = element('div', '', bonusCell);
+  extra.className = 'bonus-list';
+  bonus.forEach(task => addTask(extra, 'bonus/' + task, task, 'Bonus'));
+  function addTask(card, id, task, day) {
+    const button = element('button', '', card);
+    button.type = 'button';
+    button.className = 'task';
+    const label = taskLabels[task] ?? task;
+    addIconLabel(button, timeIconPaths[taskIcons[task]], label);
+    function update() {
+      const person = completed[id];
+      if (names[person]) button.dataset.done = person;
+      else delete button.dataset.done;
+      button.setAttribute('aria-label', label + ', ' + day + (names[person] ? ', fet per ' + names[person] : ''));
+    }
+    button.addEventListener('click', () => {
+      if (completed[id] === active) delete completed[id];
+      else completed[id] = active;
+      update();
+      write(key, completed);
+    });
+    update();
+  }
+}
+function shift(days) {
+  week.setDate(week.getDate() + days);
+  render();
+}
+const exportStatus = document.querySelector('#export-status');
+
+function exportWeek() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 2240;
+  canvas.height = 2032;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2, 2);
+  const theme = getComputedStyle(document.documentElement);
+  const color = key => theme.getPropertyValue(key).trim();
+  const completed = read(dateKey(week), {});
+  const markers = {M: color('--pink'), P: color('--green'), B: color('--blue')};
+
+  function label(text, x, y, weight = 500, size = 15) {
+    ctx.fillStyle = color('--ink');
+    ctx.font = weight + ' ' + size + 'px system-ui, sans-serif';
+    ctx.fillText(text, x, y);
+  }
+  function mark(person, x, y, width = 24) {
+    if (!markers[person]) return;
+    ctx.fillStyle = markers[person];
+    ctx.fillRect(x, y + 1, width, 6);
+  }
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, 1120, 1016);
+  label('Setmana a casa', 28, 48, 750, 30);
+  label(document.querySelector('#dates').textContent, 28, 75, 500, 17);
+  mark('M', 780, 53, 55);
+  label('Martí', 780, 53, 700);
+  mark('P', 875, 53, 61);
+  label('Paola', 875, 53, 700);
+  mark('B', 970, 53, 90);
+  label('♥ Tots dos', 970, 53, 700);
+  const column = index => 310 + index * 117;
+  days.forEach((day, index) => {
+    ctx.textAlign = 'center';
+    label(day, column(index), 111, 700);
+  });
+  ctx.textAlign = 'left';
+  let y = 138;
+  groups.forEach(([group, tasks]) => {
+    ctx.fillStyle = color('--paper');
+    ctx.fillRect(28, y - 16, 1064, 25);
+    label(groupIcons[group] + '  ' + groupLabels[group], 38, y, 700);
+    y += 28;
+    tasks.forEach(task => {
+      const taskText = taskLabels[task] ?? task;
+      label(taskIcons[task] ? taskIcons[task] + '  ' + taskText : taskText, 38, y);
+      days.forEach((_, index) => {
+        const person = completed[[index, group, task].join('/')];
+        if (!markers[person]) return;
+        const x = column(index);
+        mark(person, x - 13, y, 26);
+        ctx.textAlign = 'center';
+        label(symbols[person], x, y, 750);
+        ctx.textAlign = 'left';
+      });
+      ctx.fillStyle = color('--line');
+      ctx.fillRect(28, y + 9, 1064, 1);
+      y += 28;
+    });
+    y += 9;
+  });
+  label(groupIcons.Bonus + '  Bonus', 28, y + 8, 750, 17);
+  bonus.forEach((task, index) => {
+    const x = 28 + index * 355;
+    const person = completed['bonus/' + task];
+    const text = person ? task + ' · ' + symbols[person] : task;
+    ctx.font = '500 15px system-ui, sans-serif';
+    mark(person, x, y + 38, ctx.measureText(text).width);
+    label(text, x, y + 38);
+  });
+  const image = canvas.toDataURL('image/png');
+  const bytes = Uint8Array.from(atob(image.split(',')[1]), value => value.charCodeAt(0));
+  return new File([bytes], 'setmana-a-casa-' + dateKey(week) + '.png', {type:'image/png'});
+}
+
+function download(file) {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+document.querySelector('#download').onclick = () => {
+  exportStatus.textContent = '';
+  try {
+    download(exportWeek());
+  } catch {
+    exportStatus.textContent = 'No s’ha pogut preparar la imatge. Torna-ho a provar.';
+  }
+};
+document.querySelector('#prev').onclick = () => shift(-7);
+document.querySelector('#next').onclick = () => shift(7);
+document.querySelector('#today').onclick = () => { week = monday(); render(); };
+render();
+</script>
+</body>
+</html>
