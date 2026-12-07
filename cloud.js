@@ -38,6 +38,12 @@
         const { error } = await client.auth.signOut({scope:'local'});
         if (error) throw error;
       } else {
+        const settings = await fetch(config.url + '/auth/v1/settings', {headers:{apikey:config.key}});
+        if (!settings.ok) throw new Error('No es pot consultar Google.');
+        if (!(await settings.json()).external?.google) {
+          message('Cal activar Google al projecte de Supabase per poder entrar.');
+          return;
+        }
         const { error } = await client.auth.signInWithOAuth({
           provider:'google', options:{redirectTo, queryParams:{prompt:'select_account'}}
         });
