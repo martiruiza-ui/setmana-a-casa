@@ -49,6 +49,8 @@ main{padding-bottom:32px}
 #greeting{font-weight:750}
 .actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .save{display:grid;place-items:center;inline-size:46px;block-size:46px;padding:0;border:1px solid #c5c5c5;border-radius:50%;background:#fff}
+.account{min-height:44px;padding:0 12px;border:1px solid #c5c5c5;border-radius:999px;background:#fff;font-size:.88rem;font-weight:650}
+@media(max-width:620px){.bar{flex-wrap:wrap;padding-block:10px}.actions{margin-left:auto;max-width:100%;flex-wrap:wrap;justify-content:flex-end}}
 .save:hover{background:#f6f6f6}
 .ui-icon{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
 .planner th .ui-icon{margin-bottom:5px;color:#666}
@@ -59,7 +61,7 @@ main{padding-bottom:32px}
 </style>
 </head>
 <body>
-<header><div class="bar"><h1><span class="greeting-light">Hola,</span> <strong id="greeting">Martí</strong></h1><div class="actions"><div class="switch" role="group" aria-label="Qui marca les tasques?"><button class="person" data-person="M" aria-label="Martí" title="Martí">M</button><button class="person" data-person="P" aria-label="Paola" title="Paola">P</button><button class="person" data-person="B" aria-label="Tots dos" title="Tots dos">♥</button></div><button class="save" id="download" type="button" aria-label="Desa la setmana" title="Desa la setmana"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h11l4.5 4.5v11.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1Z M7 3.5V9h9V3.5 M7 20.5v-7h10v7"/></svg></button></div></div></header>
+<header><div class="bar"><h1><span class="greeting-light">Hola,</span> <strong id="greeting">Martí</strong></h1><div class="actions"><div class="switch" role="group" aria-label="Qui marca les tasques?"><button class="person" data-person="M" aria-label="Martí" title="Martí">M</button><button class="person" data-person="P" aria-label="Paola" title="Paola">P</button><button class="person" data-person="B" aria-label="Tots dos" title="Tots dos">♥</button></div><button class="save" id="save" type="button" aria-label="Desa la setmana al compte" title="Desa la setmana al compte"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h11l4.5 4.5v11.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1Z M7 3.5V9h9V3.5 M7 20.5v-7h10v7"/></svg></button><button class="save" id="download" type="button" aria-label="Descarrega el PDF" title="Descarrega el PDF"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button><button class="account" id="account" type="button">Entra amb Google</button></div></div></header>
 <main>
 <div class="week"><strong id="dates" aria-live="polite"></strong><div><button id="prev" aria-label="Setmana anterior">‹</button><button id="today">Avui</button><button id="next" aria-label="Setmana següent">›</button></div></div>
 <output id="export-status" aria-live="polite"></output>
@@ -71,6 +73,8 @@ main{padding-bottom:32px}
 </table>
 </div>
 </main>
+<script defer src="cloud-config.js"></script>
+<script defer src="cloud.js"></script>
 <script>
 const days = ['Dilluns', 'Dimarts', 'Dimecres', 'Dijous', 'Divendres', 'Dissabte', 'Diumenge'];
 const groups = [
@@ -199,6 +203,7 @@ function render() {
       else completed[id] = active;
       update();
       write(key, completed);
+      write('draft:' + key, true);
     });
     update();
   }
@@ -206,6 +211,7 @@ function render() {
 function shift(days) {
   week.setDate(week.getDate() + days);
   render();
+  window.weekCloud?.restore();
 }
 const exportStatus = document.querySelector('#export-status');
 
@@ -279,9 +285,28 @@ function exportWeek() {
     mark(person, x, y + 38, ctx.measureText(text).width);
     label(text, x, y + 38);
   });
-  const image = canvas.toDataURL('image/png');
-  const bytes = Uint8Array.from(atob(image.split(',')[1]), value => value.charCodeAt(0));
-  return new File([bytes], 'setmana-a-casa-' + dateKey(week) + '.png', {type:'image/png'});
+  const jpeg = atob(canvas.toDataURL('image/jpeg', 0.94).split(',')[1]);
+  const page = 'q 560 0 0 508 18 167 cm /Im0 Do Q';
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Count 1 /Kids [3 0 R] >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /XObject /Subtype /Image /Width ' + canvas.width + ' /Height ' + canvas.height +
+      ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>\nstream\n' + jpeg + '\nendstream',
+    '<< /Length ' + page.length + ' >>\nstream\n' + page + '\nendstream'
+  ];
+  let pdf = '%PDF-1.4\n';
+  const offsets = objects.map((object, index) => {
+    const offset = pdf.length;
+    pdf += (index + 1) + ' 0 obj\n' + object + '\nendobj\n';
+    return offset;
+  });
+  const xref = pdf.length;
+  pdf += 'xref\n0 6\n0000000000 65535 f \n';
+  offsets.forEach(offset => { pdf += String(offset).padStart(10, '0') + ' 00000 n \n'; });
+  pdf += 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+  return new File([Uint8Array.from(pdf, char => char.charCodeAt(0))],
+    'setmana-a-casa-' + dateKey(week) + '.pdf', {type:'application/pdf'});
 }
 
 function download(file) {
@@ -300,12 +325,12 @@ document.querySelector('#download').onclick = () => {
   try {
     download(exportWeek());
   } catch {
-    exportStatus.textContent = 'No s’ha pogut preparar la imatge. Torna-ho a provar.';
+    exportStatus.textContent = 'No s’ha pogut preparar el PDF. Torna-ho a provar.';
   }
 };
 document.querySelector('#prev').onclick = () => shift(-7);
 document.querySelector('#next').onclick = () => shift(7);
-document.querySelector('#today').onclick = () => { week = monday(); render(); };
+document.querySelector('#today').onclick = () => { week = monday(); render(); window.weekCloud?.restore(); };
 render();
 </script>
 </body>
