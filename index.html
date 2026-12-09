@@ -69,7 +69,17 @@ main{padding-bottom:32px}
 .drawer nav a:hover,.drawer nav a[aria-current=page]{background:#f3f3f3}
 .menu-view{padding-block:24px}
 .menu-view h2{margin:0 0 10px}
-.menu-view p{color:var(--muted)}
+.meal-scroll{overflow:auto;border:1px solid var(--line);border-radius:12px}
+.meal-table{width:100%;min-width:500px;table-layout:fixed;border-collapse:collapse;text-align:left;background:#fff}
+.meal-table th,.meal-table td{padding:14px;vertical-align:top}
+.meal-table thead{background:#f6f6f6}
+.meal-table th:first-child{width:clamp(84px,16vw,150px)}
+.meal-table tbody tr{border-top:1px solid var(--line)}
+.meal-table td+td,.meal-table th+th{border-left:1px solid var(--line)}
+.meal-table td strong{display:block;line-height:1.35}
+.meal-table ul,.meal-quantities ul{padding-inline-start:18px;margin-block:7px 0;color:var(--muted)}
+.meal-quantities{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.meal-quantities summary{cursor:pointer;font-weight:650}
 </style>
 </head>
 <body>
@@ -91,8 +101,144 @@ main{padding-bottom:32px}
 </div>
 </section>
 <section class="menu-view" id="menu-view" hidden>
-<h2>Menú</h2>
-<p>Encara no hi ha cap menú publicat.</p>
+<h2 id="menu-title">Menú setmanal</h2>
+<div class="meal-scroll" role="region" aria-labelledby="menu-title" tabindex="0">
+<table class="meal-table" aria-labelledby="menu-title">
+<thead><tr><th scope="col">Dia</th><th scope="col">Dinar</th><th scope="col">Sopar</th></tr></thead>
+<tbody>
+<tr>
+<th scope="row">Dilluns</th>
+<td>
+<strong>Espinacs amb cigrons, pebre vermell i cuixa de pollastre</strong>
+<ul>
+<li>Cigrons cuits: 120 g</li>
+<li>Cuixa de pollastre: 115 g</li>
+<li>Espinacs: lliure</li>
+<li>Pebre vermell: al gust</li>
+</ul>
+</td>
+<td>
+<strong>Truita francesa de carbassó i ceba</strong>
+<ul>
+<li>Ous: 2 u.</li>
+<li>Carbassó i ceba: lliure</li>
+</ul>
+</td>
+</tr>
+<tr>
+<th scope="row">Dimarts</th>
+<td>
+<strong>Patata amb mongeta tendra i hamburguesa de vedella</strong>
+<ul>
+<li>Patata: 120 g en cru</li>
+<li>Hamburguesa de vedella: 115 g</li>
+<li>Mongeta tendra: lliure</li>
+</ul>
+</td>
+<td>
+<strong>Orada a la planxa amb pebrots rostits i carbassó</strong>
+<ul>
+<li>Orada: 115 g</li>
+<li>Pebrots i carbassó: lliure</li>
+</ul>
+</td>
+</tr>
+<tr>
+<th scope="row">Dimecres</th>
+<td>
+<strong>Arròs amb pollastre i verdures saltades</strong>
+<ul>
+<li>Arròs: 37,5 g en cru</li>
+<li>Pollastre: 115 g</li>
+<li>Bròquil, pastanaga i ceba: lliure</li>
+</ul>
+</td>
+<td>
+<strong>Pèsols, pastanaga i ou dur</strong>
+<ul>
+<li>Pèsols cuits: 120 g</li>
+<li>Ous: 2 u.</li>
+<li>Pastanaga: lliure</li>
+</ul>
+</td>
+</tr>
+<tr>
+<th scope="row">Dijous</th>
+<td>
+<strong>Moniato amb ceba i xampinyons i salmó a la planxa</strong>
+<ul>
+<li>Moniato: 120 g en cru*</li>
+<li>Salmó: 115 g</li>
+<li>Ceba i xampinyons: lliure</li>
+</ul>
+</td>
+<td>
+<strong>Sípia a la planxa amb carbassó, tomàquet i albergínia a la planxa</strong>
+<ul>
+<li>Sípia: 115 g</li>
+<li>Carbassó, tomàquet i albergínia: lliure</li>
+</ul>
+</td>
+</tr>
+<tr>
+<th scope="row">Divendres</th>
+<td>
+<strong>Mongetes blanques saltades amb verdures i ou dur</strong>
+<ul>
+<li>Mongetes blanques cuites: 120 g</li>
+<li>Ous: 2 u.</li>
+<li>Verdures: lliure</li>
+</ul>
+</td>
+<td>
+<strong>Torrada de pa amb alvocat, tomàquet, bonítol i orenga</strong>
+<ul>
+<li>Pa sense gluten: 50 g</li>
+<li>Bonítol: 115 g</li>
+<li>Alvocat: 50 g*</li>
+<li>Tomàquet: lliure</li>
+<li>Orenga: al gust</li>
+</ul>
+</td>
+</tr>
+<tr>
+<th scope="row">Cap de setmana</th>
+<td>
+<strong>Verdura + arròs, patata o quinoa + carn blanca, peix blanc, blau o llegum</strong>
+<ul>
+<li>Verdura: lliure</li>
+<li>Arròs o quinoa: 37,5 g en cru</li>
+<li>Patata: 120 g en cru</li>
+<li>Carn o peix: 115 g</li>
+<li>Llegum cuit: 120 g</li>
+</ul>
+</td>
+<td>
+<strong>Verdura + peix blanc, blau o carn blanca + patata o quinoa</strong>
+<ul>
+<li>Verdura: lliure</li>
+<li>Carn o peix: 115 g</li>
+<li>Patata: 120 g en cru</li>
+<li>Quinoa: 37,5 g en cru</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details class="meal-quantities">
+<summary>Quantitats dels ingredients</summary>
+<ul>
+<li>Arròs, pasta, cuscús, quinoa o llegum: 30–45 g en cru (100–140 g cuit)</li>
+<li>Patata o moniato: 100–140 g en cru</li>
+<li>Carn: 110–120 g</li>
+<li>Peix o sípia: 110–120 g</li>
+<li>Formatge fresc o mozzarella fresca: 110–140 g</li>
+<li>Ous: 1–2 u.</li>
+<li>Pa sense gluten: 50 g</li>
+<li>Verdures: quantitat lliure</li>
+</ul>
+</details>
 </section>
 </main>
 <script>
