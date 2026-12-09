@@ -58,11 +58,28 @@ main{padding-bottom:32px}
 #export-status{display:block;color:var(--muted);margin:8px 0}
 #export-status:empty{display:none}
 @media(max-width:375px){.actions{gap:5px}.person{inline-size:42px;block-size:42px}.bar h1{font-size:1.35rem}}
+[hidden]{display:none!important}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.nav-toggle,.nav-close{flex:none}
+.drawer{position:fixed;inset:0 auto 0 0;margin:0;width:min(320px,calc(100vw - 32px));height:100%;max-height:none;max-width:none;padding:20px;border:0;border-right:1px solid var(--line);background:#fff;color:var(--ink)}
+.drawer::backdrop{background:rgb(24 22 30 / .35)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.drawer nav{display:grid;gap:6px}
+.drawer nav a{padding:12px;border-radius:8px;color:inherit;text-decoration:none}
+.drawer nav a:hover,.drawer nav a[aria-current=page]{background:#f3f3f3}
+.menu-view{padding-block:24px}
+.menu-view h2{margin:0 0 10px}
+.menu-view p{color:var(--muted)}
 </style>
 </head>
 <body>
-<header><div class="bar"><h1><span class="greeting-light">Hola,</span> <strong id="greeting">Martí</strong></h1><div class="actions"><div class="switch" role="group" aria-label="Qui marca les tasques?"><button class="person" data-person="M" aria-label="Martí" title="Martí">M</button><button class="person" data-person="P" aria-label="Paola" title="Paola">P</button><button class="person" data-person="B" aria-label="Tots dos" title="Tots dos">♥</button></div><button class="save" id="save" type="button" aria-label="Desa la setmana al compte" title="Desa la setmana al compte"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h11l4.5 4.5v11.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1Z M7 3.5V9h9V3.5 M7 20.5v-7h10v7"/></svg></button><button class="save" id="download" type="button" aria-label="Descarrega el PDF" title="Descarrega el PDF"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button><button class="account" id="account" type="button">Entra amb Google</button></div></div></header>
+<header><div class="bar"><div class="brand"><button class="save nav-toggle" id="open-nav" type="button" aria-label="Obre la navegació" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h1><span class="greeting-light">Hola,</span> <strong id="greeting">Martí</strong></h1></div><div class="actions"><div class="switch" role="group" aria-label="Qui marca les tasques?"><button class="person" data-person="M" aria-label="Martí" title="Martí">M</button><button class="person" data-person="P" aria-label="Paola" title="Paola">P</button><button class="person" data-person="B" aria-label="Tots dos" title="Tots dos">♥</button></div><button class="save" id="save" type="button" aria-label="Desa la setmana al compte" title="Desa la setmana al compte"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h11l4.5 4.5v11.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1Z M7 3.5V9h9V3.5 M7 20.5v-7h10v7"/></svg></button><button class="save" id="download" type="button" aria-label="Descarrega el PDF" title="Descarrega el PDF"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button><button class="account" id="account" type="button">Entra amb Google</button></div></div></header>
+<dialog class="drawer" id="drawer" aria-labelledby="nav-title">
+<div class="drawer-head"><strong id="nav-title">Setmana a casa</strong><button class="save nav-close" id="close-nav" type="button" aria-label="Tanca la navegació"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+<nav aria-label="Seccions"><a href="#to-do" aria-current="page">To do</a><a href="#menu">Menú</a></nav>
+</dialog>
 <main>
+<section id="todo-view" aria-label="To do">
 <div class="week"><strong id="dates" aria-live="polite"></strong><div><button id="prev" aria-label="Setmana anterior">‹</button><button id="today">Avui</button><button id="next" aria-label="Setmana següent">›</button></div></div>
 <output id="export-status" aria-live="polite"></output>
 <div class="board" tabindex="0" role="region" aria-label="Tasques de la setmana">
@@ -72,7 +89,40 @@ main{padding-bottom:32px}
 <tbody id="task-blocks"></tbody>
 </table>
 </div>
+</section>
+<section class="menu-view" id="menu-view" hidden>
+<h2>Menú</h2>
+<p>Encara no hi ha cap menú publicat.</p>
+</section>
 </main>
+<script>
+(() => {
+  const drawer = document.querySelector('#drawer');
+  const opener = document.querySelector('#open-nav');
+  const links = drawer.querySelectorAll('nav a');
+  function showView() {
+    const menu = location.hash === '#menu';
+    document.querySelector('#todo-view').hidden = menu;
+    document.querySelector('#menu-view').hidden = !menu;
+    document.querySelector('#save').hidden = menu;
+    document.querySelector('#download').hidden = menu;
+    links.forEach((link, index) => {
+      if (index === Number(menu)) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  opener.addEventListener('click', () => {
+    drawer.showModal();
+    opener.setAttribute('aria-expanded', 'true');
+  });
+  document.querySelector('#close-nav').addEventListener('click', () => drawer.close());
+  drawer.addEventListener('close', () => opener.setAttribute('aria-expanded', 'false'));
+  drawer.addEventListener('click', event => { if (event.target === drawer) drawer.close(); });
+  links.forEach(link => link.addEventListener('click', () => drawer.close()));
+  window.addEventListener('hashchange', showView);
+  showView();
+})();
+</script>
 <script defer src="cloud-config.js"></script>
 <script defer src="cloud.js"></script>
 <script>
