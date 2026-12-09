@@ -70,10 +70,10 @@ main{padding-bottom:32px}
 .menu-view{padding-block:24px}
 .menu-view h2{margin:0 0 10px}
 .meal-scroll{overflow:auto;border:1px solid var(--line);border-radius:12px}
-.meal-table{width:100%;min-width:500px;table-layout:fixed;border-collapse:collapse;text-align:left;background:#fff}
+.meal-table{width:100%;min-width:990px;table-layout:fixed;border-collapse:collapse;text-align:left;background:#fff}
 .meal-table th,.meal-table td{padding:14px;vertical-align:top}
 .meal-table thead{background:#f6f6f6}
-.meal-table th:first-child{width:clamp(84px,16vw,150px)}
+.meal-table th:first-child{width:75px;position:sticky;left:0;background:#f6f6f6;border-right:1px solid var(--line)}
 .meal-table tbody tr{border-top:1px solid var(--line)}
 .meal-table td+td,.meal-table th+th{border-left:1px solid var(--line)}
 .meal-table td strong{display:block;line-height:1.35}
@@ -104,10 +104,10 @@ main{padding-bottom:32px}
 <h2 id="menu-title">Menú setmanal</h2>
 <div class="meal-scroll" role="region" aria-labelledby="menu-title" tabindex="0">
 <table class="meal-table" aria-labelledby="menu-title">
-<thead><tr><th scope="col">Dia</th><th scope="col">Dinar</th><th scope="col">Sopar</th></tr></thead>
+<thead><tr><th scope="col">Àpat</th><th scope="col">Dilluns</th><th scope="col">Dimarts</th><th scope="col">Dimecres</th><th scope="col">Dijous</th><th scope="col">Divendres</th><th scope="col">Cap de setmana</th></tr></thead>
 <tbody>
 <tr>
-<th scope="row">Dilluns</th>
+<th scope="row">Dinar</th>
 <td>
 <strong>Espinacs amb cigrons, pebre vermell i cuixa de pollastre</strong>
 <ul>
@@ -118,16 +118,6 @@ main{padding-bottom:32px}
 </ul>
 </td>
 <td>
-<strong>Truita francesa de carbassó i ceba</strong>
-<ul>
-<li>Ous: 2 u.</li>
-<li>Carbassó i ceba: lliure</li>
-</ul>
-</td>
-</tr>
-<tr>
-<th scope="row">Dimarts</th>
-<td>
 <strong>Patata amb mongeta tendra i hamburguesa de vedella</strong>
 <ul>
 <li>Patata: 120 g en cru</li>
@@ -136,21 +126,54 @@ main{padding-bottom:32px}
 </ul>
 </td>
 <td>
-<strong>Orada a la planxa amb pebrots rostits i carbassó</strong>
-<ul>
-<li>Orada: 115 g</li>
-<li>Pebrots i carbassó: lliure</li>
-</ul>
-</td>
-</tr>
-<tr>
-<th scope="row">Dimecres</th>
-<td>
 <strong>Arròs amb pollastre i verdures saltades</strong>
 <ul>
 <li>Arròs: 37,5 g en cru</li>
 <li>Pollastre: 115 g</li>
 <li>Bròquil, pastanaga i ceba: lliure</li>
+</ul>
+</td>
+<td>
+<strong>Moniato amb ceba i xampinyons i salmó a la planxa</strong>
+<ul>
+<li>Moniato: 120 g en cru*</li>
+<li>Salmó: 115 g</li>
+<li>Ceba i xampinyons: lliure</li>
+</ul>
+</td>
+<td>
+<strong>Mongetes blanques saltades amb verdures i ou dur</strong>
+<ul>
+<li>Mongetes blanques cuites: 120 g</li>
+<li>Ous: 2 u.</li>
+<li>Verdures: lliure</li>
+</ul>
+</td>
+<td>
+<strong>Verdura + arròs, patata o quinoa + carn blanca, peix blanc, blau o llegum</strong>
+<ul>
+<li>Verdura: lliure</li>
+<li>Arròs o quinoa: 37,5 g en cru</li>
+<li>Patata: 120 g en cru</li>
+<li>Carn o peix: 115 g</li>
+<li>Llegum cuit: 120 g</li>
+</ul>
+</td>
+</tr>
+<tr>
+<th scope="row">Sopar</th>
+<td>
+<strong>Truita francesa de carbassó i ceba</strong>
+<ul>
+<li>Ous: 2 u.</li>
+<li>Carbassó i ceba: lliure</li>
+</ul>
+</td>
+<td>
+<strong>Orada a la planxa amb pebrots rostits i carbassó</strong>
+<ul>
+<li>Orada: 115 g</li>
+<li>Pebrots i carbassó: lliure</li>
 </ul>
 </td>
 <td>
@@ -161,33 +184,11 @@ main{padding-bottom:32px}
 <li>Pastanaga: lliure</li>
 </ul>
 </td>
-</tr>
-<tr>
-<th scope="row">Dijous</th>
-<td>
-<strong>Moniato amb ceba i xampinyons i salmó a la planxa</strong>
-<ul>
-<li>Moniato: 120 g en cru*</li>
-<li>Salmó: 115 g</li>
-<li>Ceba i xampinyons: lliure</li>
-</ul>
-</td>
 <td>
 <strong>Sípia a la planxa amb carbassó, tomàquet i albergínia a la planxa</strong>
 <ul>
 <li>Sípia: 115 g</li>
 <li>Carbassó, tomàquet i albergínia: lliure</li>
-</ul>
-</td>
-</tr>
-<tr>
-<th scope="row">Divendres</th>
-<td>
-<strong>Mongetes blanques saltades amb verdures i ou dur</strong>
-<ul>
-<li>Mongetes blanques cuites: 120 g</li>
-<li>Ous: 2 u.</li>
-<li>Verdures: lliure</li>
 </ul>
 </td>
 <td>
@@ -198,19 +199,6 @@ main{padding-bottom:32px}
 <li>Alvocat: 50 g*</li>
 <li>Tomàquet: lliure</li>
 <li>Orenga: al gust</li>
-</ul>
-</td>
-</tr>
-<tr>
-<th scope="row">Cap de setmana</th>
-<td>
-<strong>Verdura + arròs, patata o quinoa + carn blanca, peix blanc, blau o llegum</strong>
-<ul>
-<li>Verdura: lliure</li>
-<li>Arròs o quinoa: 37,5 g en cru</li>
-<li>Patata: 120 g en cru</li>
-<li>Carn o peix: 115 g</li>
-<li>Llegum cuit: 120 g</li>
 </ul>
 </td>
 <td>
